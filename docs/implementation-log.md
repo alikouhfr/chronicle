@@ -2876,3 +2876,28 @@ while the header's Search button still reports `outline: solid 2px`.
   7 skipped; 663 tests passed / 44 skipped** (8 removed with the two deleted test
   files), `next build` compiled.
 
+## 2026-12-23 — Production deploy: migration on Vercel build, canonical app URL
+
+- **Committed and pushed.** Whole working tree committed as `2db2745`
+  (`feat: light mode, quiet header, cast & crew follows, account deletion,
+  drawer-only graph`) and pushed to `https://github.com/alikouhfr/chronicle.git`;
+  Vercel git integration deployed it to production.
+- **Production database migration.** `package.json` `build` now runs
+  `prisma generate && node scripts/migrateProduction.mjs && next build`; the new
+  script runs `prisma migrate deploy` only when `VERCEL_ENV === 'production'` so
+  local builds are unaffected. Vercel build logs for deployment
+  `dpl_Drfv1NkEdbVxtnSUDtKoiFKQUw9F` show 30 migrations found and
+  `20261223120000_person_follows` applied (`All migrations have been successfully
+  applied`), so `person_follows` exists in the hosted production database.
+- **Production env + alias.** `NEXT_PUBLIC_APP_URL` was still
+  `https://chronicle-personal.vercel.app/` (404 — domain not attached); updated
+  production env to `https://chronicle-tracker.vercel.app` (an alias of the
+  project per `vercel inspect`). `TMDB_IMAGE_PROXY_URL` stays unset on Vercel
+  (server-side fetch reaches the CDN); `DEMO_LOGIN_ENABLED` is not set in
+  production.
+- **Verified live on production:** `/login` now carries
+  `data-theme="dark"` (new root layout), `/library/movie/550` renders Fight Club
+  through the server-side TMDB fetch, `/api/images/w500/...` returns 200
+  image/jpeg. A fresh deployment after the env update was needed so the new
+  `NEXT_PUBLIC_APP_URL` is inlined; see the commit that follows `2db2745`.
+

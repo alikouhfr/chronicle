@@ -171,5 +171,5 @@ Tests live next to source as `src/**/*.test.{ts,tsx}` (see `vitest.config.ts`, p
 
 ## Deployment
 
-Standard Next.js deployment (e.g. Vercel). Set all env vars above plus a reachable `DATABASE_URL`, run `prisma migrate deploy`, then `next build` / `next start`. See [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying) for platform details.
+Standard Next.js deployment (e.g. Vercel). Set all env vars above plus a reachable `DATABASE_URL`. `npm run build` generates the Prisma client; on Vercel production builds (`VERCEL_ENV=production`) it also runs `prisma migrate deploy` through `scripts/migrateProduction.mjs` before `next build`, so pending migrations are applied on every production deploy (local builds skip it and expect `prisma migrate deploy` to be run manually). See [Next.js deployment docs](https://nextjs.org/docs/app/building-your-application/deploying) for platform details.
 
