@@ -1,7 +1,6 @@
 import type { LibraryAccess } from '@/features/user/types/libraryAccess';
-import type { FollowState } from '@/features/user/types/follow';
+import type { FollowCounts, FollowState } from '@/features/user/types/follow';
 import type { ProfileView } from '@/features/user/types/profileView';
-import type { ProfileGraphCounts } from '@/features/user/types/profileGraph';
 import type { ProfileGraphPreview } from '@/features/user/types/profileGraphPreview';
 import type { FollowDrawerTab } from '@/shared/types/drawer';
 
@@ -20,15 +19,12 @@ export type ProfileRailProps = {
   followState: FollowState;
   isOwner: boolean;
   libraryAccess: LibraryAccess;
-  /** The two counts and the hrefs their rows open. */
-  graph: ProfileGraphCounts;
+  /** The two follow-graph counts the Community rows show. */
+  graph: FollowCounts;
   /** Up to four faces per direction, for the Community rows. */
   graphPreview: ProfileGraphPreview;
-  /**
-   * Opens the list in a drawer instead of navigating. Optional: without it the rows
-   * are links to the routes, which remain the only linkable version of these lists.
-   */
-  onOpenGraph?: (tab: FollowDrawerTab) => void;
+  /** Opens the list in the drawer; the drawer is the only version of these lists. */
+  onOpenGraph: (tab: FollowDrawerTab) => void;
   /** When the account joined, already formatted for display. */
   joinedLabel: string;
 };
@@ -36,11 +32,9 @@ export type ProfileRailProps = {
 /** One Community row in the rail: a direction, its count, and how to open it. */
 export type GraphRowProps = {
   tab: FollowDrawerTab;
-  /** The route, used whenever no drawer handler is supplied. */
-  href: string;
   faces: ProfileGraphPreview['followers'];
   count: number;
   /** "follower" / "followers" / "following" — pluralised by the caller. */
   noun: string;
-  onOpen?: (tab: FollowDrawerTab) => void;
+  onOpen: (tab: FollowDrawerTab) => void;
 };

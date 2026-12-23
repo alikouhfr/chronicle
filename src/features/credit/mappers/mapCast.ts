@@ -7,4 +7,5 @@ export const mapCast = (cast: CastRaw[]): Cast[] =>
     order: person.order,
     character: person.character,
     profilePath: person.profile_path,
+    knownForDepartment: person.known_for_department,
   }));

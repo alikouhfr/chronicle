@@ -1,21 +1,16 @@
-import Link from 'next/link';
 import { IconChevronRight } from '@tabler/icons-react';
 import { AvatarStack } from '@/features/user/components/AvatarStack';
 import type { GraphRowProps } from '@/features/user/types/profileRail';
 import { Button } from '@/shared/ui/Button';
 
 /**
- * One Community row: the faces, the count and a chevron, opening a list.
+ * One Community row: the faces, the count and a chevron, opening the follow drawer.
  *
- * A link when no drawer handler is supplied — these routes are the only linkable
- * version of the lists, so they are never removed — and a button when there is one,
- * because opening a panel is not a navigation and must not look like one to
- * assistive tech or to the back button.
+ * Always a button: the drawer is the only surface for the two lists now, so opening
+ * it is not a navigation and must not look like one to assistive tech or to the
+ * back button.
  */
-export const GraphRow = ({ tab, href, faces, count, noun, onOpen }: GraphRowProps) => {
-  const className =
-    'flex min-h-10 w-full items-center gap-2.5 rounded-xs pr-2 text-micro text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink';
-
+export const GraphRow = ({ tab, faces, count, noun, onOpen }: GraphRowProps) => {
   const body = (
     <>
       <AvatarStack people={faces} />
@@ -25,14 +20,6 @@ export const GraphRow = ({ tab, href, faces, count, noun, onOpen }: GraphRowProp
       <IconChevronRight size={13} className="shrink-0 text-ink-subtle" aria-hidden />
     </>
   );
-
-  if (!onOpen) {
-    return (
-      <Link href={href} className={className}>
-        {body}
-      </Link>
-    );
-  }
 
   return (
     <Button

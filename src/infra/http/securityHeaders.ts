@@ -20,18 +20,9 @@ export const buildSecurityHeaders = (options: SecurityHeaderOptions = {}): Secur
   const isProduction = options.isProduction ?? process.env.NODE_ENV === 'production';
   const storageOrigin = options.storageOrigin ?? process.env.S3_PUBLIC_BASE_URL ?? '';
 
-  const imgSrc = [
-    "'self'",
-    'data:',
-    'blob:',
-    'https://image.tmdb.org',
-    // The configured image proxy (see shared/lib/publicEnv). Added even when empty
-    // because a blocked CDN otherwise leaves artwork with nowhere to load from.
-    process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL ?? '',
-    storageOrigin,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // Artwork is served same-origin by `/api/images/...`; only uploaded storage is a
+  // remote image origin the page loads directly.
+  const imgSrc = ["'self'", 'data:', 'blob:', storageOrigin].filter(Boolean).join(' ');
 
   const csp = [
     "default-src 'self'",

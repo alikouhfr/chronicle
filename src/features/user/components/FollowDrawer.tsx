@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { IconChevronRight, IconSearch, IconUserCheck, IconUsers } from '@tabler/icons-react';
+import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { Avatar } from '@/shared/ui/Avatar';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Input } from '@/shared/ui/Input';
@@ -12,7 +13,11 @@ import { loadFollowDrawer } from '@/app/_components/loadFollowDrawer';
 import { FollowDrawerSkeleton } from '@/features/user/components/FollowDrawerSkeleton';
 import { FOLLOW_LIST_COPY } from '@/features/user/constants';
 import type { Answer } from '@/features/user/types/followDrawer';
-import type { FollowDrawerProps, FollowDrawerTab } from '@/shared/types/drawer';
+import type {
+  FollowDrawerPersonEntry,
+  FollowDrawerProps,
+  FollowDrawerTab,
+} from '@/shared/types/drawer';
 
 /**
  * Followers and following, as a drawer over the page that shows the counts.
@@ -51,7 +56,7 @@ export const FollowDrawer = ({
     let cancelled = false;
     void loadFollowDrawer(handle, tab).then((result) => {
       if (cancelled) return;
-      if (result.ok) setAnswer({ tab, entries: result.entries, error: null });
+      if (result.ok) setAnswer({ tab, entries: result.entries, people: result.people, error: null });
       else setFailed(result.error);
     });
 
@@ -63,6 +68,7 @@ export const FollowDrawer = ({
   const settled = answer?.tab === tab ? answer : null;
   const loading = open && settled === null && failed === null;
   const entries = settled?.entries ?? [];
+  const people: FollowDrawerPersonEntry[] = settled?.people ?? [];
   const copy = FOLLOW_LIST_COPY[tab];
 
   // A plain filter, not a `useMemo`: `entries` is itself derived from `settled`, so
@@ -76,6 +82,13 @@ export const FollowDrawer = ({
           entry.username.toLowerCase().includes(query),
       )
     : entries;
+  const shownPeople = query
+    ? people.filter(
+        (person) =>
+          person.name.toLowerCase().includes(query) ||
+          (person.department ?? '').toLowerCase().includes(query),
+      )
+    : people;
 
   /* Whether this is the viewer's own graph. On your own drawer "you follow them" and
      "they follow you" are the same edge for the followers tab and vacuously true for
@@ -110,6 +123,7 @@ export const FollowDrawer = ({
           </span>
           <span className="ml-auto tabular-nums">
             {entries.length} {entries.length === 1 ? 'account' : 'accounts'}
+            {people.length > 0 ? ` · ${people.length} cast & crew` : ''}
           </span>
         </>
       }
@@ -137,7 +151,7 @@ export const FollowDrawer = ({
       {/* Not decoration: these lists are capped at 100 rows and the drawer opens over the
           page the user was already scanning. Hidden below seven rows, where a filter
           would be more chrome than list. */}
-      {!failed && entries.length > 6 && (
+      {!failed && entries.length + people.length > 6 && (
         <div className="shrink-0 px-3 pt-2.5">
           <Input
             type="text"
@@ -160,7 +174,7 @@ export const FollowDrawer = ({
 
       {!failed && loading && <FollowDrawerSkeleton rows={Math.min(counts[tab], 6) || 4} />}
 
-      {!failed && !loading && entries.length === 0 && (
+      {!failed && !loading && entries.length === 0 && people.length === 0 && (
         /* A dashed CARD, inset from the panel edges. `EmptyState` is full-width with its
            own internal padding, so it cannot be inset by a wrapper — the wrapper's
            gutter is what the card would fill. Passing the gutter as `className` insets
@@ -176,7 +190,7 @@ export const FollowDrawer = ({
 
       {/* A filter that matches nobody is not an empty list. Saying "nobody follows this
           account" because the filter missed would be a wrong answer, not a slow one. */}
-      {!failed && !loading && entries.length > 0 && shown.length === 0 && (
+      {!failed && !loading && entries.length + people.length > 0 && shown.length === 0 && shownPeople.length === 0 && (
         <p className="px-4 py-8 text-center text-xs text-ink-muted">
           Nobody here matches “{filter.trim()}”.
         </p>
@@ -238,6 +252,44 @@ export const FollowDrawer = ({
             </li>
           ))}
         </ul>
+      )}
+
+      {!failed && !loading && shownPeople.length > 0 && (
+        <div className="px-3 pb-4">
+          <p className="text-ink-subtle tracking-label px-1 pt-3 pb-2 text-micro font-semibold uppercase">
+            Cast &amp; crew
+          </p>
+          <ul className="m-0 list-none space-y-1.5">
+            {shownPeople.map((person) => (
+              <li key={person.id}>
+                <Link
+                  href={`/person/${person.id}`}
+                  onClick={onClose}
+                  className="group border-line bg-surface-soft hover:border-accent-line hover:bg-surface-raised hover:shadow-card flex min-h-14 items-center gap-3 rounded-control border py-2.5 pr-2.5 pl-3 transition-colors"
+                >
+                  <Avatar
+                    name={person.name}
+                    image={getTmdbImageUrl(person.profilePath, 'avatar', 'w185')}
+                    size="md"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="text-ink group-hover:text-accent-tint block truncate text-xs font-bold transition-colors">
+                      {person.name}
+                    </span>
+                    <span className="text-ink-muted text-micro block truncate">
+                      {person.department || 'Cast & crew'}
+                    </span>
+                  </span>
+                  <IconChevronRight
+                    size={14}
+                    aria-hidden
+                    className="text-accent-ink shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </Drawer>
   );

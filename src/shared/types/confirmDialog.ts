@@ -28,6 +28,8 @@ export type ConfirmDialogProps = {
   cancelLabel: string;
   /** True while the action runs: disables both buttons and marks them busy. */
   pending: boolean;
+  /** Extra gate on the destructive button, e.g. a typed confirmation that must match. */
+  confirmDisabled?: boolean;
   /** Applied during the close transition, before the element is unmounted. */
   leaving: boolean;
   onCancel: () => void;

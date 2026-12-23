@@ -5,4 +5,8 @@
  * at each call site — one query is the menu's whole notion of "the rows".
  */
 export const menuItems = (panel: HTMLElement | null): HTMLElement[] =>
-  Array.from(panel?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? []);
+  Array.from(
+    panel?.querySelectorAll<HTMLElement>(
+      '[role="menuitem"]:not([disabled]), [role="menuitemradio"]:not([disabled]), [role="radio"]:not([disabled])',
+    ) ?? [],
+  );

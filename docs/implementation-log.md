@@ -2764,3 +2764,115 @@ while the header's Search button still reports `outline: solid 2px`.
   The test count moved 638 → 636 because the parity suite went from seven route +
   action cases to six action cases and one class-only test was folded away.
 
+## 2026-12-23 — Light mode, quiet masthead, cast & crew follows, account deletion, first-party artwork
+
+- **Light mode — Daylight.** `src/app/globals.css` gains an `html[data-theme='light']`
+  token block (warm paper `#f7f5f0`, white cards `#ffffff`, ink `#1c1b20`, same violet
+  accent with text-safe `#6d28d9`); every `--color-*` token in `@theme` is re-declared
+  there. No component branches on the theme — the recipes resolve to the new values.
+  `.on-artwork` re-declares ink/accent/line/status tokens to their dark-theme values
+  for badges and controls drawn over posters/backdrops (scrim plates stay dark in both
+  themes), applied across library cards, detail headers, carousels, hero attribution,
+  upcoming/trending cards, note posters, avatar upload and comment images. The theme is
+  a `chronicle-theme` cookie resolved in the root layout onto `<html data-theme>`, read
+  by `<Header>` and auth pages; `ThemeToggle` flips the DOM attribute, writes the cookie
+  and broadcasts `chronicle:themechange`; the 2-segment Light/Dark control lives in the
+  account menu, a single icon toggle in the header/sign-in. New
+  `src/theme.test.ts` checks token parity, contrast floors (ink 4.5:1 on canvas/surface/
+  raised/sunken; statuses on canvas/surface/raised; `line-control` 3:1) and default-dark
+  parsing. `docs/design-system.md` documents the palette, `.on-artwork`, and closes the
+  open light-theme decision.
+- **Header — quiet masthead (chosen from the design sheet).** `Header.tsx` is now a
+  logo-mark link + wordmark, three plain-text tabs centred on a `1fr auto 1fr` grid
+  with a 2px `accent-strong` underline on the active tab, and quiet controls right.
+  Removed the tagline, "Tracker" badge and pill-framed icon nav; `HeaderNavLink` drops
+  icons for underline active state. New `AccountMenu` (avatar → `Dropdown` panel with
+  identity first, Profile, Settings, Appearance toggle, Sign out) replaces separate
+  profile/sign-out buttons; `HeaderActions` keeps search (⌘K), a theme icon (`md+`),
+  bell with unread count (from `countUnreadNotifications` in the layout) and the menu.
+  `SearchPaletteTrigger` is a soft pill on desktop, a bare icon on mobile.
+  `Footer.tsx` is a flat 56px three-tab bottom bar with a top rule and accent indicator.
+  The layout passes the profile snapshot, unread count and resolved theme to the header.
+- **Follow cast & crew.** Additive migration `20261223120000_person_follows` creates
+  `person_follows` (per-user edge + name/profilePath/department snapshot, cascade on
+  user delete, unique `(user_id, person_tmdb_id)`), rehearsed on a dump-restored DB
+  before dev. New `person-follow` feature (types/services/actions/server/showcase-free
+  barrel, `PersonFollowButton` with primary + inline variants, `togglePersonFollow`
+  write contract validated at the action boundary, unique-race idempotence). Title
+  details cast/crew card (`DetailsCastList`, async server component + `CreditFollowRow`)
+  batches follow state with `getPersonFollowedIds`; cast keeps character labels, key
+  crew uses `pickKeyCrew`; signed-out viewers get the same list without buttons. Person
+  page gains the same button in the hero. Follow graph drawer shows a `Cast & crew`
+  section inside Following with the followed people's snapshots; graph pages/settings
+  counts include people. Fixed a live crash in `buildCreditFollowGroups`: `profile_path`
+  is null for many TMDB people and blank characters occur — all fields now trim
+  defensively; covered by `creditFollowEntries.test.ts`.
+- **Delete account.** Profile settings "Danger zone" (section 05) carries a danger
+  callout and "Delete account" button opening `ConfirmDialog`; confirmation requires
+  retyping the handle (or email), the confirm button stays disabled until it matches,
+  then `deleteAccount` deletes the owner's `user` row (every relation cascades,
+  including `person_follows`), removes the avatar object best-effort, signs out and
+  returns to `/login`.
+- **Artwork proxy — why images failed while the API worked.** `api.themoviedb.org` and
+  `image.tmdb.org` are separate endpoints; in Iran the API host answered but the image
+  CDN was unreachable from the browser, and the old URL helper chose the direct CDN
+  whenever the proxy env var was unset (production had no proxy var, so every poster
+  fell back to a monogram while server-side API reads worked). Artwork now goes
+  same-origin `/api/images/<size>/<file>` unconditionally (`src/infra/tmdb/images.ts`);
+  the route picks its upstream **on the server** — configured `TMDB_IMAGE_PROXY_URL`
+  first, then TMDB's CDN — with a 12s per-upstream deadline and fallback, size/name
+  validation and `image/*` type + 8MB checks, immutable caching. CSP `img-src` now names
+  only `'self'`, `data:`, `blob:` and the configured storage origin (TMDB CDN/proxy
+  hostnames removed). `NEXT_PUBLIC_*` reads are centralised in `src/shared/lib/publicEnv.ts`.
+  Share messages and share-button tests now expect same-origin artwork; production
+  smoke test returned the image from `/api/images/w500/...` (200, `image/jpeg`).
+- **Design sheets.** New local sheet `design-system/light-redesign/` (ignored, like
+  `search-redesign`): generated `index.html` with three light directions (Daylight —
+  shipped; Porcelain; Ink Wash) over dashboard/library/title/person/settings/following/
+  login at 1440 and 390 via container queries, palette swatch + measured contrast
+  tables, and four header directions (Quiet masthead — chosen; Command strip; Index;
+  Editorial) in dark and light plus the account-menu state study. 40 PNG exports in
+  `exports/`. Sheet audit: 40 frames, 0 failing (overflow/escapes/broken icons/contrast),
+  negative control 1.37:1 fails / 7.57:1 passes.
+- **Verified:** live Playwright on :3000 — theme toggle in account menu flips
+  `html[data-theme]` + cookie, survives reload, light pages at 1440/390 have zero
+  horizontal overflow and no console errors; contrast probe reports 0 real failures on
+  light dashboard/library/notes/notifications/settings/profile/design-system (remaining
+  hits are artwork-over-gradient badges and disabled controls, excluded); follow flow
+  with a local TMDB stub: title page shows 7 follow controls, click persists across
+  reload, person page toggles Follow ↔ Following, drawer Following lists accounts +
+  `Cast & crew`; test follow rows removed from dev DB after the run.
+  Gates: `tsc --noEmit` clean, `eslint src` 0 problems, `vitest` **113 files passed /
+  7 skipped; 671 tests passed / 44 skipped**, `next build` compiled.
+
+## 2026-12-23 — Drawer-only follow graph (removed follower/following pages)
+
+- **Routes removed.** Deleted `/user/[username]/followers` and
+  `/user/[username]/following` (both `page.tsx` + `loading.tsx`) with their
+  page-only code: `ProfileGraphPage`, `FollowList` + `followList.test.tsx`,
+  `FollowedPeopleList`, `lib/profileGraph` + its test, `types/profileGraph`,
+  `types/profileGraphRoute`, `types/followedPeopleList`, `PROFILE_GRAPH_COPY`,
+  `FOLLOW_LIST_COLLAPSED_ROWS`; the barrel no longer exports any of them.
+- **Rail rows are buttons, not links.** `ProfileRail`'s Community rows (`GraphRow`)
+  take no `href` and always open `FollowDrawer`; `onOpenGraph` is required and
+  `ProfileRailWithDrawer` supplies it (the profile page passes `followState` as the
+  `graph` counts). `ProfileSettingsGraph` rows are buttons when the account has a
+  handle (chevron affordance) and inert counts otherwise; `ProfileSettingsGraphRow`
+  no longer carries `href` and the settings page no longer builds graph URLs. The
+  no-handle hint reads "Set a handle above to open these lists."
+- **Drawer unchanged.** `loadFollowDrawer` → `getFollowList`, `listFollowedPeople`,
+  `FollowDrawer`, `ProfileSettingsGraphPanel` and `ProfileRailWithDrawer` remain the
+  only surface for both lists; profiles and settings open the same drawer for
+  Followers/Following, including followed cast & crew.
+- **Docs / contract.** `SKILL.md` records the drawer-only contract and updated
+  settings row count; this log entry records the removal. `next build` route table
+  now stops at `/user/[username]` (no follower/following routes).
+- **Verified live (Playwright, :3000 @1440 + @390):** settings Following and
+  Followers rows open the drawer with both tabs and keep the URL
+  `/settings/profile`; `/user/demo` rail rows (aria "0 followers", "2 following")
+  open the same drawer and keep the URL; zero `a[href*="/followers"|"/following"]`
+  on both pages; old URLs return HTTP 404; mobile drawer opens; no console errors.
+  Gates: `tsc --noEmit` clean, `eslint src` 0 problems, `vitest` **111 files passed /
+  7 skipped; 663 tests passed / 44 skipped** (8 removed with the two deleted test
+  files), `next build` compiled.
+

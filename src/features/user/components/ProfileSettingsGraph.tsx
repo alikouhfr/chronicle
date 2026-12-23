@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import { IconArrowUpRight } from '@tabler/icons-react';
+import { IconChevronRight } from '@tabler/icons-react';
 import { AvatarStack } from '@/features/user/components/AvatarStack';
 import type { ProfileSettingsGraphProps } from '@/features/user/types/profileSettings';
 import type { FollowDrawerTab } from '@/shared/types/drawer';
@@ -15,11 +14,10 @@ import { Button } from '@/shared/ui/Button';
  * because the count is the card's subject; the hint under the label is what stops
  * the row reading as a bare "Followers 3" with nothing to explain it.
  *
- * Tapping a row opens the list in a DRAWER rather than navigating. The counts are
- * already on screen, so a navigation cost this page and a navigation back; the drawer
- * keeps both. The routes still exist and still work, and are used whenever no
- * `onOpen` handler is supplied — a row always has a real address. An account with no
- * handle has no list to open, so that row stays an inert count.
+ * Tapping a row opens the list in a DRAWER: there is no followers/following page
+ * to navigate to, so the row is a button whenever the account has a handle. An
+ * account with no handle cannot load a profile drawer, so its rows stay inert
+ * counts.
  */
 export const ProfileSettingsGraph = ({
   rows,
@@ -32,6 +30,7 @@ export const ProfileSettingsGraph = ({
       {rows.map((row) => {
         const faces = row.id === 'followers' ? preview.followers : preview.following;
         const tab: FollowDrawerTab = row.id;
+        const openable = Boolean(onOpen);
 
         const body = (
           <>
@@ -43,8 +42,8 @@ export const ProfileSettingsGraph = ({
               <span className="mt-px block text-micro text-ink-subtle">{row.hint}</span>
             </span>
             <AvatarStack people={faces} />
-            {row.href && (
-              <IconArrowUpRight size={13} className="shrink-0 text-ink-subtle" aria-hidden />
+            {openable && (
+              <IconChevronRight size={13} className="shrink-0 text-ink-subtle" aria-hidden />
             )}
           </>
         );
@@ -53,24 +52,11 @@ export const ProfileSettingsGraph = ({
           'flex min-h-[54px] w-full items-center gap-3 rounded-control px-[14px] py-2 text-left';
         const surface = 'border border-line bg-surface-soft transition-colors';
 
-        if (!row.href) {
+        if (!onOpen) {
           return (
             <div key={row.id} className={`${layout} ${surface}`}>
               {body}
             </div>
-          );
-        }
-
-        if (!onOpen) {
-          return (
-            <Link
-              key={row.id}
-              href={row.href}
-              aria-label={`${row.count} ${row.label.toLowerCase()} — ${row.hint}`}
-              className={`${layout} ${surface} hover:border-line-control hover:bg-surface-raised`}
-            >
-              {body}
-            </Link>
           );
         }
 
@@ -94,7 +80,7 @@ export const ProfileSettingsGraph = ({
 
     {!hasHandle && (
       <p className="mt-2 text-micro leading-[1.6] text-ink-subtle">
-        Set a handle above to give these lists a public page.
+        Set a handle above to open these lists.
       </p>
     )}
   </div>

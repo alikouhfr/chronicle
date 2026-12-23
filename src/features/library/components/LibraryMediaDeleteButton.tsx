@@ -69,7 +69,7 @@ export const LibraryMediaDeleteButton = ({
         variant="outline"
         tone="danger"
         size="sm"
-        className="bg-scrim backdrop-blur-md"
+        className="bg-scrim on-artwork backdrop-blur-md"
       />
 
       <ConfirmDialog

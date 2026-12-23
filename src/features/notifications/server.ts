@@ -9,5 +9,5 @@
  * `next build` with "You're importing a module that depends on next/headers" or an
  * unresolved Node builtin.
  */
-export { revalidateUnreadCount } from './services/countUnreadNotifications';
+export { countUnreadNotifications, revalidateUnreadCount } from './services/countUnreadNotifications';
 export { listNotifications } from './services/listNotifications';

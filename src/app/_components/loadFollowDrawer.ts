@@ -3,6 +3,7 @@
 import { auth } from '@/infra/auth/auth';
 import { getFollowList } from '@/features/user/server';
 import { getPublicProfile } from '@/features/user/server';
+import { listFollowedPeople } from '@/features/person-follow/server';
 import type { FollowDrawerData, FollowDrawerTab } from '@/shared/types/drawer';
 
 /**
@@ -26,9 +27,19 @@ export const loadFollowDrawer = async (
     if (!profile) return { ok: false, error: 'That profile no longer exists.' };
 
     const entries = await getFollowList(profile.id, tab, viewerId);
+    const people =
+      tab === 'following'
+        ? (await listFollowedPeople(profile.id)).map((person) => ({
+            id: person.tmdbId,
+            name: person.name,
+            profilePath: person.profilePath,
+            department: person.department,
+          }))
+        : [];
 
     return {
       ok: true,
+      people,
       // `getFollowList` already drops rows without a handle, but its return type
       // cannot express that (the underlying `PublicUser.username` is nullable), so
       // the narrow is made explicit here rather than asserted.

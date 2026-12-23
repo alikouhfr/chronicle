@@ -17,7 +17,7 @@ import type { NotePosterProps } from '@/features/notes/types/notePoster';
  */
 export const NotePoster = ({ title, posterPath, size }: NotePosterProps) => (
   <div
-    className={`relative shrink-0 overflow-hidden rounded-xs bg-surface-strong aspect-2/3 ${
+    className={`on-artwork relative shrink-0 overflow-hidden rounded-xs bg-surface-strong aspect-2/3 ${
       size === 'sm' ? 'w-10' : 'w-10 sm:w-13'
     }`}
   >

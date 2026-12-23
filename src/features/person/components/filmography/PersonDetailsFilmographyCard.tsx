@@ -39,20 +39,20 @@ export const PersonDetailsFilmographyCard = ({
 
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent" />
 
-        <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
+        <div className="on-artwork absolute top-2 left-2 z-10 flex items-center gap-1">
           <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
             {combinedCredit.mediaType === 'movie' ? 'Film' : 'Series'}
           </span>
         </div>
 
-        <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
+        <div className="on-artwork absolute top-2 right-2 z-10 flex items-center gap-1">
           <span className="rounded-pill border border-line bg-scrim px-1.5 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
             {year}
           </span>
         </div>
 
         {combinedCredit.rating > 0 && (
-          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-pill border border-line bg-scrim-strong px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
+          <div className="on-artwork absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-pill border border-line bg-scrim-strong px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
             <IconStar size={10} className="fill-rating text-rating" />
             <span>{combinedCredit.rating.toFixed(1)}</span>
           </div>

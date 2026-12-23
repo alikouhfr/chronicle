@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildShareMessage } from './buildShareMessage';
 
 const movie = {
@@ -42,14 +42,6 @@ const credits = {
 } as never;
 
 describe('buildShareMessage', () => {
-  beforeEach(() => {
-    vi.stubEnv('NEXT_PUBLIC_TMDB_IMAGE_BASE_URL', 'https://image.tmdb.org/t/p');
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it('builds a full movie payload with top-5 billed cast', () => {
     const payload = buildShareMessage({
       media: movie,
@@ -72,7 +64,7 @@ describe('buildShareMessage', () => {
     expect(payload.text).not.toContain('Extra Four');
     expect(payload.text).toContain('Paul unites with the Fremen.');
     expect(payload.text).toContain('https://chronicle.example/search?query=Dune%3A%20Part%20Two');
-    expect(payload.text.endsWith('https://image.tmdb.org/t/p/w500/poster.jpg')).toBe(true);
+    expect(payload.text.endsWith('https://chronicle.example/api/images/w500/poster.jpg')).toBe(true);
     expect(payload.text).not.toContain('Poster:');
     expect(payload.text).not.toContain('Details:');
   });

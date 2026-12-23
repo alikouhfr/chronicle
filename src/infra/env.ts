@@ -82,6 +82,20 @@ export const env = {
     return Boolean(process.env.TMDB_ACCESS_TOKEN ?? process.env.DEMO_TMDB_TOKEN);
   },
 
+  /**
+   * Upstream used by the first-party artwork route (`/api/images/[...path]`).
+   *
+   * Server-only on purpose: the browser never talks to this host — it only ever
+   * requests the same-origin image route, which asks the upstream server-side.
+   * Accepts the legacy `NEXT_PUBLIC_` name too so an existing deployment keeps
+   * working without a config migration.
+   */
+  get tmdbImageProxyUrl(): string {
+    const value =
+      process.env.TMDB_IMAGE_PROXY_URL || process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL || '';
+    return value ? value.replace(/\/$/, '') : '';
+  },
+
   /* --- storage ----------------------------------------------------------- */
   get commentStorageDir(): string {
     return process.env.COMMENT_STORAGE_DIR ?? '.data/comment-uploads';

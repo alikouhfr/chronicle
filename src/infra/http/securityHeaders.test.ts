@@ -24,13 +24,16 @@ describe('buildSecurityHeaders', () => {
     expect(headers['Content-Security-Policy-Report-Only']).toContain("object-src 'none'");
   });
 
-  it('allows TMDB posters and the configured storage origin in img-src', () => {
+  it('keeps artwork same-origin and allows only the configured storage origin', () => {
     const csp = headerMap(
       buildSecurityHeaders({ isProduction: false, storageOrigin: 'https://cdn.example.com' }),
     )['Content-Security-Policy-Report-Only'];
 
-    expect(csp).toContain('https://image.tmdb.org');
     expect(csp).toContain('https://cdn.example.com');
+    // Posters go through /api/images, so neither TMDB's CDN nor a third-party proxy
+    // is a browser image origin any more.
+    expect(csp).not.toContain('https://image.tmdb.org');
+    expect(csp).not.toContain('https://images.weserv.nl');
   });
 
   it('omits the storage origin when none is configured', () => {

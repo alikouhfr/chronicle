@@ -8,7 +8,7 @@ import { PersonDetailsHero } from '@/features/person/components/PersonDetailsHer
  * The person route renders through `PageShell`, so the name is the page's `h1`
  * and the hero below it is a portrait-plus-facts band rather than a second title.
  */
-export const PersonDetails = ({ person, combinedCredits }: PersonDetailsProps) => {
+export const PersonDetails = ({ person, combinedCredits, followAction }: PersonDetailsProps) => {
   return (
     <PageShell
       title={person.name}
@@ -16,7 +16,11 @@ export const PersonDetails = ({ person, combinedCredits }: PersonDetailsProps) =
       back={{ href: '/library', label: 'Back to Library' }}
     >
       <PersonDetailsNavigation person={person} />
-      <PersonDetailsHero person={person} combinedCreditsCount={combinedCredits.length} />
+      <PersonDetailsHero
+        person={person}
+        combinedCreditsCount={combinedCredits.length}
+        followAction={followAction}
+      />
       <PersonDetailsFilmography personName={person.name} combinedCredits={combinedCredits} />
     </PageShell>
   );

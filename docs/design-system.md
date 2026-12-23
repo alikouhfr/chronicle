@@ -129,6 +129,51 @@ without anyone noticing. `on-accent` is 5.70:1 and is the documented pair.
 One recipe for every status chip: `border-{status}/30 bg-{status}-soft
 text-{status}`, and always paired with a word or an icon. **Never colour alone.**
 
+### Light theme — Daylight
+
+Dark stays the default (`--color-*` in `@theme`). Light is a second block in
+`src/app/globals.css` under `html[data-theme='light']`, so no component branches on
+the theme: the tokens change, the recipes do not. The root layout resolves the
+`chronicle-theme` cookie and stamps `data-theme` on `<html>` before first paint; the
+header/account-menu and sign-in toggles write the same attribute, the cookie and a
+`chronicle:themechange` window event for any other mounted control.
+
+| Token | Light value | Measured on canvas / surface |
+|---|---|---|
+| `canvas` | `#f7f5f0` (warm paper) | — |
+| `surface` / `surface-raised` | `#ffffff` | — |
+| `surface-sunken` | `#efede7` | — |
+| `surface-strong` | `#e5e2da` | — |
+| `ink` | `#1c1b20` | 15.71 / 17.11 |
+| `ink-secondary` | `#3a3941` | 10.47 / 11.40 |
+| `ink-muted` | `#55545e` | 6.84 / 7.46 |
+| `ink-subtle` | `#5c5b64` | 6.15 / 6.70 (5.17 on `surface-strong`) |
+| `accent-ink` / `accent-strong` | `#6d28d9` | 6.52 / 7.10 |
+| `line-control` | `#8a8780` | 3.29 / 3.58 (3.06 on sunken) |
+| `success` | `#046c4e` | 5.91 / 6.44 |
+| `warning` / `rating` | `#9a4a08` | 5.74 / 6.26 |
+| `danger` | `#be123c` | 5.77 / 6.29 |
+| `info` | `#4338ca` | 7.25 / 7.90 |
+| `on-accent` on `accent` (`#7c3aed`) | `#ffffff` | 5.70 |
+
+Rules that light mode added:
+
+- **`.on-artwork` is the dark context over pictures.** A scrim plate stays dark in
+  both themes, and `text-ink-secondary` / status tokens would flip to dark ink on a
+  light page. `.on-artwork` re-declares the ink, accent, line and status tokens to
+  their dark-theme values for a badge or control over artwork, without inventing a
+  second name per token. It is applied to badges and controls that sit on posters or
+  backdrops, never to a page section.
+- **Artwork placeholders stay dark.** Poster/monogram gradients are fixed palette
+  stops in both themes; `.on-artwork` keeps their content legible.
+- **No translucent white cards on paper.** The dark glass recipes keep their alpha
+  and resolve to `surface`; light relies on the hairline, not glow.
+
+Enforced by `src/theme.test.ts`: every `--color-*` token in `@theme` must be
+re-declared in the light block, ink pairs clear 4.5:1 on all four substrates, status
+colours clear 4.5:1 on canvas/surface/raised, `line-control` clears 3:1, and an
+unset/unknown cookie parses to dark.
+
 ### Retired
 
 `--color-primary`, `--color-primary-dark`, `--color-secondary`,
@@ -359,6 +404,16 @@ It deliberately does **not** own horizontal padding or the max width — that is
 `(main)/layout.tsx`, declared once. A page adding its own `mx-auto`/`max-w-*`
 double-pads and desynchronises from the header.
 
+The masthead (`app/_components/Header.tsx`) is the **quiet masthead** direction
+chosen from the light/header design sheet: a logo mark + wordmark link, three plain
+text tabs on a `1fr auto 1fr` grid with a 2px `accent-strong` rule under the active
+tab, and quiet controls on the right. The old tagline, "Tracker" badge and
+pill-framed icon nav were removed — they were the three pieces that made the bar read
+as crowded. Appearance, profile and sign-out live in the avatar's `AccountMenu`
+(`Dropdown` + `ThemeToggle`); the bell remains its own link with an unread count.
+The mobile bottom bar (`Footer.tsx`) is a flat 56px three-tab strip with a top rule
+and an accent indicator, not a floating pill.
+
 Enforced by `src/pageContract.test.ts` (7 static rules) and
 `npm run design:audit` (the live DOM: `h1` count, computed title size, first-gap
 px at 1440 and 390, back-link target, overflow).
@@ -559,8 +614,8 @@ bug as covered — two of these nine were vacuous on their first draft.
 
 ## 12. Open decisions
 
-- **Light theme.** `color-scheme: dark` only. A light theme needs a second token
-  block and an override of every substrate; not attempted.
+- **Light theme — done.** `html[data-theme='light']` carries the Daylight palette
+  and `.on-artwork` the dark ink context over pictures; see the Light theme section.
 - **`.glass-*` classes.** Frosted fill plus blur is the shipped identity and is
   used across dashboard, library and search. Whether it survives is a product
   decision, not a token one — the tokens already separate "surface" from

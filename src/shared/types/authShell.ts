@@ -7,4 +7,6 @@ export type AuthShellProps = {
   children: ReactNode;
   footer?: ReactNode;
   width?: 'sm' | 'md';
+  /** Appearance control in the top-right corner, built by the page from the cookie. */
+  themeAction?: ReactNode;
 };

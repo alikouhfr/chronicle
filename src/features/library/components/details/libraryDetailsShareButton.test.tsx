@@ -34,13 +34,12 @@ describe('LibraryDetailsShareButton', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('NEXT_PUBLIC_TMDB_IMAGE_BASE_URL', 'https://image.tmdb.org/t/p');
     Object.defineProperty(window.navigator, 'clipboard', {
       value: { writeText },
       configurable: true,
     });
-    // No network in tests — poster attach falls back to the poster URL in text.
-    server.use(http.get('https://image.tmdb.org/*', () => HttpResponse.error()));
+    // No network in tests — poster attach fails and falls back to the poster URL in text.
+    server.use(http.get(/\/api\/images\//, () => HttpResponse.error()));
   });
 
   afterEach(() => {
@@ -62,7 +61,7 @@ describe('LibraryDetailsShareButton', () => {
     expect(message.startsWith('Severance (2022)\nGenres: Drama')).toBe(true);
     expect(message).toContain('Cast: Adam Scott as Mark Scout');
     expect(message).toContain(`${window.location.origin}/search?query=Severance`);
-    expect(message.endsWith('https://image.tmdb.org/t/p/w500/poster.jpg')).toBe(true);
+    expect(message.endsWith(`${window.location.origin}/api/images/w500/poster.jpg`)).toBe(true);
     expect(toast.custom).not.toHaveBeenCalled();
     expect(await screen.findByText('Copied!')).toBeInTheDocument();
   });
@@ -93,7 +92,7 @@ describe('LibraryDetailsShareButton', () => {
     expect(payload.text).toContain('Genres: Drama');
     expect(payload.text).toContain('Cast: Adam Scott as Mark Scout');
     expect(payload.text).toContain('A workplace thriller.');
-    expect(payload.text).toContain('https://image.tmdb.org/t/p/w500/poster.jpg');
+    expect(payload.text).toContain(`${window.location.origin}/api/images/w500/poster.jpg`);
     expect(payload.text).toContain(`${window.location.origin}/search?query=Severance`);
     expect(toast.custom).not.toHaveBeenCalled();
   });

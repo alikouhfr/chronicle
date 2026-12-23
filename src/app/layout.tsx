@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import type { ReactNode } from 'react';
 import { ServiceWorkerRegistration } from '@/shared/ui/ServiceWorkerRegistration';
 import { publicEnv } from '@/shared/lib/publicEnv';
+import { parseTheme, THEME_COOKIE } from '@/shared/lib/theme';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
@@ -57,17 +59,26 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#09090b',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: '#0c0d12' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f5f0' },
+  ],
 };
 
-const RootLayout = ({
+const RootLayout = async ({
   children,
 }: Readonly<{
   children: ReactNode;
 }>) => {
+  // The theme is a cookie, resolved on the server, so the first paint already has
+  // the right substrate and nothing flashes from dark to light on load.
+  const cookieStore = await cookies();
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+
   return (
     <html
       lang="en"
+      data-theme={theme}
       className={`${plusJakartaSans.variable} ${spaceGrotesk.variable} ${jetBrainsMono.variable} bg-canvas h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">

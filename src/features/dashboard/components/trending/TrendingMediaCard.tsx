@@ -17,7 +17,7 @@ export const TrendingMediaCard = <T extends TrendingShow | TrendingMovie>({
 
         <div className="absolute inset-0 z-10 flex flex-col justify-between p-3.5">
           <div className="flex items-start justify-end gap-2">
-            <div className="flex items-center gap-1 rounded-pill border border-warning/30 bg-scrim px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
+            <div className="on-artwork flex items-center gap-1 rounded-pill border border-warning/30 bg-scrim px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
               <span>★</span>
               <span>{media.rating.toFixed(1)}</span>
             </div>

@@ -12,7 +12,11 @@ import { formatBirthInfo } from '@/features/person/utils/formatBirthInfo';
 import { getGenderLabel } from '@/features/person/utils/getGenderLabel';
 import type { PersonDetailsHeroProps } from '@/features/person/types/personDetailsHero';
 
-export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetailsHeroProps) => {
+export const PersonDetailsHero = ({
+  person,
+  combinedCreditsCount,
+  followAction,
+}: PersonDetailsHeroProps) => {
   const formattedBirthInfo = formatBirthInfo(person.birthday, person.deathday);
   const genderLabel = getGenderLabel(person.gender);
 
@@ -53,7 +57,7 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
         <div className="from-canvas/90 pointer-events-none absolute inset-0 bg-linear-to-t via-transparent to-transparent" />
 
         {/* Quick overlay pill */}
-        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-pill border border-line bg-scrim px-3 py-1.5 text-micro font-medium text-ink-secondary backdrop-blur-md">
+        <div className="on-artwork pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-pill border border-line bg-scrim px-3 py-1.5 text-micro font-medium text-ink-secondary backdrop-blur-md">
           <span>{genderLabel}</span>
           {combinedCreditsCount > 0 && (
             <span className="font-semibold text-accent-ink">{combinedCreditsCount} Credits</span>
@@ -106,6 +110,8 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
                 <IconExternalLink size={11} className="opacity-70" />
               </a>
             )}
+
+            {followAction && <div className="sm:ml-auto">{followAction}</div>}
           </div>
 
           {/* Biography */}

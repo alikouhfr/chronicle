@@ -2,24 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { IconBell, IconUser } from '@tabler/icons-react';
-import type { HeaderActionsProps } from '@/app/_components/types/header';
+import { IconBell } from '@tabler/icons-react';
+import { AccountMenu } from '@/app/_components/AccountMenu';
 import { SearchCommandPalette } from '@/app/_components/SearchCommandPalette';
 import { SearchPaletteTrigger } from '@/app/_components/SearchPaletteTrigger';
+import { ThemeToggle } from '@/app/_components/ThemeToggle';
+import type { HeaderActionsProps } from '@/app/_components/types/header';
+import { MAX_UNREAD_BADGE } from '@/features/notifications';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 
 /**
  * Interactive account actions.
  *
  * Search owns the header's primary slot; Notifications became its own page and keeps
- * a bell icon as the unread entry point. The popover is gone because it could not
- * keep history: a page can.
+ * a bell icon with the unread count in its accessible name. The avatar opens the
+ * account menu (profile, notes, settings, appearance, sign out).
  *
  * ⌘K is bound inside the palette, so the shortcut works wherever this header mounts.
  */
-export const HeaderActions = ({ isAuthenticated }: HeaderActionsProps) => {
-  const pathname = usePathname();
+export const HeaderActions = ({
+  isAuthenticated,
+  theme,
+  user,
+  unreadCount,
+}: HeaderActionsProps) => {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   // ⌘K lives here, not in the dialog: the dialog is unmounted when closed, so a
@@ -35,52 +41,51 @@ export const HeaderActions = ({ isAuthenticated }: HeaderActionsProps) => {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const isActiveRoute = (href: string): boolean =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
-
-  // 36px is the visual size; the 44px touch floor is carried by an overhanging
-  // `::after` so the header row keeps its uniform height (the same technique the
-  // page-header action slot uses).
-  const iconClass = (href: string): string =>
-    `relative flex size-9 items-center justify-center rounded-pill border transition-colors after:absolute after:-inset-1 after:content-[''] ${
-      isActiveRoute(href)
-        ? 'border-accent-ink bg-accent-bright/15 text-accent-ink'
-        : 'border-line text-ink-muted hover:border-accent-ink hover:text-ink'
-    }`;
+  const unreadLabel = unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications';
+  const badgeLabel = unreadCount > MAX_UNREAD_BADGE ? `${MAX_UNREAD_BADGE}+` : String(unreadCount);
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 md:gap-1.5">
       {isAuthenticated ? (
         <>
           <SearchPaletteTrigger onOpen={() => setPaletteOpen(true)} />
+          <ThemeToggle initialTheme={theme} className="hidden md:inline-flex" />
           <Link
             href="/notifications"
-            aria-label="Notifications"
+            aria-label={unreadLabel}
             title="Notifications"
-            aria-current={isActiveRoute('/notifications') ? 'page' : undefined}
-            className={iconClass('/notifications')}
+            className="btn btn--ghost btn--neutral relative size-9 p-0 after:absolute after:-inset-1 after:content-['']"
           >
-            <IconBell size={16} />
+            <IconBell size={17} aria-hidden />
+            {unreadCount > 0 ? (
+              <span
+                aria-hidden
+                className="border-accent-line bg-accent-soft text-accent-ink font-mono text-micro absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-pill border px-0.5 leading-none font-semibold"
+              >
+                {badgeLabel}
+              </span>
+            ) : null}
           </Link>
-          <Link
-            href="/settings/profile"
-            aria-label="Profile settings"
-            title="Profile settings"
-            aria-current={isActiveRoute('/settings/profile') ? 'page' : undefined}
-            className={iconClass('/settings/profile')}
-          >
-            <IconUser size={16} />
-          </Link>
+          <AccountMenu
+            displayName={user?.name?.trim() || user?.username || 'Account'}
+            username={user?.username ?? null}
+            image={user?.image ?? null}
+            initialTheme={theme}
+          />
         </>
       ) : (
-        <ButtonLink
-          href="/login"
-          variant="soft"
-          tone="accent"
-          size="md"
-        >
-          Sign in
-        </ButtonLink>
+        <>
+          <ThemeToggle initialTheme={theme} />
+          <ButtonLink
+            href="/login"
+            variant="solid"
+            tone="accent"
+            size="sm"
+            className="max-sm:min-h-11"
+          >
+            Sign in
+          </ButtonLink>
+        </>
       )}
 
       <SearchCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

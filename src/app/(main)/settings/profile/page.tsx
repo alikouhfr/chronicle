@@ -14,11 +14,11 @@ import { ProfileSettingsAvatarForm } from '@/features/user';
 import { ProfileSettingsSection } from '@/features/user';
 import { ProfileSettingsGraphPanel } from '@/features/user';
 import { ProfileSettingsSession } from '@/features/user';
+import { ProfileSettingsDanger } from '@/features/user';
 import { ProfileVisibilityForm } from '@/features/user';
 import { PageShell } from '@/shared/ui/PageShell';
 import { formatMinutes } from '@/shared/lib/formatMinutes';
 import { PROFILE_SETTINGS_COPY } from '@/features/user';
-import { profileGraphHref } from '@/features/user';
 import type { ProfileSettingsFigure, ProfileSettingsGraphRow } from '@/features/user';
 
 export const dynamic = 'force-dynamic';
@@ -86,14 +86,12 @@ const ProfileSettingsPage = async () => {
       label: 'Followers',
       hint: 'People who follow you',
       count: followCounts.followers,
-      href: user.username ? profileGraphHref(user.username, 'followers') : null,
     },
     {
       id: 'following',
       label: 'Following',
-      hint: 'Accounts you follow',
+      hint: 'Accounts and cast you follow',
       count: followCounts.following,
-      href: user.username ? profileGraphHref(user.username, 'following') : null,
     },
   ];
 
@@ -175,6 +173,15 @@ const ProfileSettingsPage = async () => {
             providers={signIn.providers}
             hasPassword={signIn.hasPassword}
           />
+        </ProfileSettingsSection>
+
+        <ProfileSettingsSection
+          id="danger"
+          index="05"
+          title={PROFILE_SETTINGS_COPY.danger.sectionTitle}
+          description={PROFILE_SETTINGS_COPY.danger.sectionDescription}
+        >
+          <ProfileSettingsDanger confirmationTarget={user.username ?? user.email} />
         </ProfileSettingsSection>
 
         <p className="border-line text-micro text-ink-subtle mt-5 flex items-center gap-[7px] border-t pt-4">

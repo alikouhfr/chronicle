@@ -13,7 +13,7 @@ export const HeaderNav = () => {
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav className="hidden items-center rounded-pill border border-line bg-surface-raised/80 p-1 backdrop-blur-xl md:flex">
+    <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
       {navigation.map((item) => (
         <HeaderNavLink key={item.id} item={item} activeTab={isActiveRoute(item.href)} />
       ))}

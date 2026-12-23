@@ -234,6 +234,30 @@ model User {
   notificationsSent     Notification[]   @relation("NotificationsSent")
   following             Follow[]         @relation("FollowFollower")
   followers             Follow[]         @relation("FollowTarget")
+  personFollows         PersonFollow[]
+}
+
+/**
+ * Following a person (a cast or crew member from TMDB).
+ *
+ * The snapshot columns make the follow list renderable without calling TMDB again:
+ * the person page reads TMDB fresh, but the profile's following list is a database
+ * read and must keep working while the catalogue is unreachable.
+ */
+model PersonFollow {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  personTmdbId Int      @map("person_tmdb_id")
+  name         String
+  profilePath  String?  @map("profile_path")
+  department   String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, personTmdbId])
+  @@index([userId, createdAt])
+  @@map("person_follows")
 }
 
 /// One directional follow edge. A follow is its own row so unfollow is a delete

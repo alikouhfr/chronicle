@@ -29,7 +29,7 @@ export const SimilarMediaCarousel = ({ similarMedia }: SimilarMediaCarouselProps
               />
               <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_25%,rgba(12,13,18,0.95)_100%)]" />
 
-              <div className="absolute inset-0 z-10 flex flex-col justify-between p-2.5">
+              <div className="on-artwork absolute inset-0 z-10 flex flex-col justify-between p-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
                     {similar.mediaType === 'tv' ? 'Series' : 'Film'}

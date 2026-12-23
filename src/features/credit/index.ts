@@ -6,4 +6,6 @@
  * so the barrel stays safe to import from a Client Component.
  */
 export type { Credits, CreditsRaw } from './types/credit';
+export type { CastRaw, Cast } from './types/cast';
+export type { CrewRaw, Crew } from './types/crew';
 export { mapCredits } from './mappers/mapCredits';

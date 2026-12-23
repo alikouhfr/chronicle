@@ -17,4 +17,5 @@ export type Crew = {
   job: string;
   name: string;
   profilePath: string;
+  department: string;
 };

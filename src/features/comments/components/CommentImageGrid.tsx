@@ -91,7 +91,7 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
               aria-label="Close lightbox"
               variant="soft"
               size="lg"
-              className="absolute top-4 right-4 bg-scrim text-ink hover:bg-scrim-strong"
+              className="on-artwork absolute top-4 right-4 bg-scrim text-ink hover:bg-scrim-strong"
               icon={<IconX size={20} />}
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}

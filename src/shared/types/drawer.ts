@@ -72,8 +72,16 @@ export type FollowDrawerProps = {
  * height is part of the contract and both sides read it from one place.
  */
 export type FollowDrawerData =
-  | { ok: true; entries: FollowDrawerEntry[] }
+  | { ok: true; entries: FollowDrawerEntry[]; people: FollowDrawerPersonEntry[] }
   | { ok: false; error: string };
+
+/** A followed cast/crew row in the drawer's "following" tab. */
+export type FollowDrawerPersonEntry = {
+  id: number;
+  name: string;
+  profilePath: string | null;
+  department: string | null;
+};
 
 export type FollowDrawerEntry = {
   id: string;

@@ -2,7 +2,6 @@
 
 import Link, { useLinkStatus } from 'next/link';
 import { IconLoader2 } from '@tabler/icons-react';
-import { HEADER_NAV_ICON_SIZE } from '@/app/_components/constants';
 import type { HeaderNavLinkProps } from './types/headerNav';
 
 /**
@@ -19,25 +18,26 @@ import type { HeaderNavLinkProps } from './types/headerNav';
  */
 export const HeaderNavLink = ({ item, activeTab }: HeaderNavLinkProps) => {
   const { pending } = useLinkStatus();
-  const Icon = item.icon;
 
   return (
     <Link
       href={item.href}
       aria-current={activeTab ? 'page' : undefined}
       aria-busy={pending}
-      className={`flex cursor-pointer items-center space-x-2 rounded-pill px-5 py-2 text-xs font-semibold tracking-tight transition-colors duration-200 ${
-        activeTab
-          ? 'bg-accent font-bold text-on-accent shadow-glow'
-          : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
+      className={`relative flex h-16 items-center gap-1.5 text-xs tracking-tight transition-colors ${
+        activeTab ? 'text-ink font-bold' : 'text-ink-muted hover:text-ink font-semibold'
       }`}
     >
-      {pending ? (
-        <IconLoader2 size={HEADER_NAV_ICON_SIZE} className="animate-spin" />
-      ) : (
-        <Icon size={HEADER_NAV_ICON_SIZE} className={activeTab ? 'text-on-accent' : 'text-ink-muted'} />
-      )}
-      <span>{item.title}</span>
+      {pending ? <IconLoader2 size={12} className="animate-spin" aria-hidden /> : null}
+      <span className="relative">
+        {item.title}
+        {activeTab ? (
+          <span
+            aria-hidden
+            className="bg-accent-strong rounded-pill absolute inset-x-0 -bottom-1.5 h-0.5"
+          />
+        ) : null}
+      </span>
     </Link>
   );
 };

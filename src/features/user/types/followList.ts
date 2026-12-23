@@ -11,17 +11,6 @@ export type FollowListEntry = PublicUser & {
 
 export type FollowListKind = 'followers' | 'following';
 
-export type FollowListProps = {
-  kind: FollowListKind;
-  entries: FollowListEntry[];
-  /**
-   * On your own "Following" list every row is by definition someone you follow,
-   * so the badge would be tautological — the component hides it there. On your
-   * own "Followers" list it is useful: it marks the accounts you follow back.
-   */
-  isOwner?: boolean;
-};
-
 /** Static copy and the empty-state icon for one direction of the graph. */
 export type FollowListCopy = {
   label: string;

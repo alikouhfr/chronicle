@@ -18,4 +18,5 @@ export type Cast = {
   order: number;
   character: string;
   profilePath: string;
+  knownForDepartment: string;
 };

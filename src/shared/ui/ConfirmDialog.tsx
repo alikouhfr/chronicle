@@ -24,6 +24,7 @@ export const ConfirmDialog = ({
   confirmLabel,
   cancelLabel,
   pending,
+  confirmDisabled = false,
   leaving,
   onCancel,
   onConfirm,
@@ -134,7 +135,7 @@ export const ConfirmDialog = ({
             variant="solid"
             tone="danger"
             onClick={onConfirm}
-            disabled={pending}
+            disabled={pending || confirmDisabled}
             loading={pending}
           >
             {confirmLabel}

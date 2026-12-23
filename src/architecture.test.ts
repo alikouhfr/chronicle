@@ -164,6 +164,7 @@ describe('layer direction', () => {
         'episode-season',
         'movie',
         'notes',
+        'person-follow',
         'rewatch',
         'search',
         'show',
@@ -172,10 +173,12 @@ describe('layer direction', () => {
       movie: ['credit', 'genre', 'media'],
       notes: ['comments', 'media'],
       notifications: ['comments', 'user'],
-      person: ['genre', 'library', 'movie', 'show'],
+      person: ['genre', 'library', 'movie', 'person-follow', 'show'],
+      'person-follow': [],
       rewatch: ['media'],
       search: ['genre', 'movie', 'show'],
       show: ['credit', 'genre', 'episode-season', 'media'],
+      user: ['person-follow'],
     };
 
     const offenders: string[] = [];

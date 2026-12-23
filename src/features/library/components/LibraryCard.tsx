@@ -22,7 +22,7 @@ export const LibraryCard = ({ media, mediaType }: LibraryCardProps) => {
         <div className="from-canvas via-canvas/70 to-canvas/20 group-hover:via-canvas/50 absolute inset-0 bg-linear-to-t transition-all duration-300" />
 
         <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
-          <div className="flex items-start justify-between gap-2">
+          <div className="on-artwork flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <LibraryCardStatus status={media.tracking?.status} />
               </div>

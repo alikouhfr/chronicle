@@ -1,19 +1,25 @@
 import 'server-only';
 
 import { prisma } from '@/infra/db/prisma';
+import { countPersonFollows } from '@/features/person-follow/server';
 import type { FollowCounts, FollowState } from '@/features/user/types/follow';
 
 /**
  * Follow state for one profile as seen by `viewerId`. Two counts in one query
  * each, plus the edge itself — no aggregation over the caller's whole graph.
+ *
+ * `following` counts accounts AND followed cast/crew people: both appear on the
+ * following page, so the total has to be the same number everywhere it is printed
+ * (rail, settings graph row, tab label).
  */
 export const getFollowState = async (
   profileUserId: string,
   viewerId: string | null,
 ): Promise<FollowState> => {
-  const [followers, following, edge] = await Promise.all([
+  const [followers, following, peopleFollowing, edge] = await Promise.all([
     prisma.follow.count({ where: { followingId: profileUserId } }),
     prisma.follow.count({ where: { followerId: profileUserId } }),
+    countPersonFollows(profileUserId),
     viewerId && viewerId !== profileUserId
       ? prisma.follow.findUnique({
           where: {
@@ -26,17 +32,18 @@ export const getFollowState = async (
 
   return {
     followers,
-    following,
+    following: following + peopleFollowing,
     isFollowing: Boolean(edge),
     isSelf: viewerId === profileUserId,
   };
 };
 
 export const getFollowCounts = async (userId: string): Promise<FollowCounts> => {
-  const [followers, following] = await Promise.all([
+  const [followers, following, peopleFollowing] = await Promise.all([
     prisma.follow.count({ where: { followingId: userId } }),
     prisma.follow.count({ where: { followerId: userId } }),
+    countPersonFollows(userId),
   ]);
 
-  return { followers, following };
+  return { followers, following: following + peopleFollowing };
 };

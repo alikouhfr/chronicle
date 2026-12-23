@@ -11,7 +11,7 @@ export const UpNextEpisodeCard = ({ episode }: UpNextEpisodeCardProps) => {
     <li className="group cursor-default glass-card glass-card-interactive relative flex flex-col items-start justify-between gap-4 rounded-card p-4 md:flex-row md:items-center">
       <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-4 sm:flex-row">
         <div
-          className={`h-20 w-16 rounded-control bg-linear-to-br ${getPosterPlaceholderColor(episode.name)} relative flex shrink-0 flex-col justify-between overflow-hidden border border-line p-2 shadow-card transition-all select-none group-hover:border-accent-ink`}
+          className={`on-artwork h-20 w-16 rounded-control bg-linear-to-br ${getPosterPlaceholderColor(episode.name)} relative flex shrink-0 flex-col justify-between overflow-hidden border border-line p-2 shadow-card transition-all select-none group-hover:border-accent-ink`}
         >
           {episode.posterPath && (
             <Image

@@ -38,8 +38,25 @@ const raw: CreditsRaw = {
 describe('mapCredits', () => {
   it('maps cast and crew to camelCase models', () => {
     expect(mapCredits(raw)).toEqual({
-      cast: [{ id: 1, name: 'Pedro Pascal', order: 0, character: 'Joel', profilePath: '/p.jpg' }],
-      crew: [{ id: 2, job: 'Director', name: 'Some Director', profilePath: '/d.jpg' }],
+      cast: [
+        {
+          id: 1,
+          name: 'Pedro Pascal',
+          order: 0,
+          character: 'Joel',
+          profilePath: '/p.jpg',
+          knownForDepartment: 'Acting',
+        },
+      ],
+      crew: [
+        {
+          id: 2,
+          job: 'Director',
+          name: 'Some Director',
+          profilePath: '/d.jpg',
+          department: 'Directing',
+        },
+      ],
     });
   });
 

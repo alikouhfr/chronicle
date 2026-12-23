@@ -183,6 +183,116 @@
 }
 
 /*
+ * Light theme — "Daylight".
+ *
+ * The dark palette is charcoal-and-violet; light keeps the same violet identity on a
+ * warm paper substrate. Every value was chosen against the contrast numbers in
+ * `src/theme.test.ts` (ink >= 15:1 on canvas, muted >= 6.8:1, subtle >= 5.1:1,
+ * accent ink >= 6.5:1, line-control >= 3.2:1 on canvas / 3.5:1 on surface).
+ *
+ * Only values change here; no component needs a `data-theme` branch. The selector
+ * targets the element the root layout stamps (`html[data-theme="light"]`), so it
+ * also wins over Tailwind's `:root` theme layer without touching every utility.
+ */
+html[data-theme='light'] {
+  color-scheme: light;
+
+  /* Substrates */
+  --color-canvas: #f7f5f0;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efede7;
+  --color-surface-soft: rgb(28 27 32 / 0.05);
+  --color-surface-soft-hover: rgb(28 27 32 / 0.09);
+  --color-surface-strong: #e5e2da;
+
+  /* Selected invert: the selected chip is dark ink on paper */
+  --color-selected: #1b1b1f;
+  --color-on-selected: #fafaf9;
+
+  /* Scrims stay dark in both themes: they sit over artwork, not over paper */
+  --color-scrim-soft: rgb(0 0 0 / 0.22);
+  --color-scrim: rgb(0 0 0 / 0.6);
+  --color-scrim-strong: rgb(0 0 0 / 0.75);
+
+  /* Hairlines */
+  --color-line: rgb(28 27 32 / 0.1);
+  --color-line-strong: rgb(28 27 32 / 0.18);
+  --color-line-control: #8a8780;
+
+  /* Ink — 15.7:1 / 10.5:1 / 6.8:1 / 6.0:1 on canvas */
+  --color-ink: #1c1b20;
+  --color-ink-secondary: #3a3941;
+  --color-ink-muted: #55545e;
+  --color-ink-subtle: #5c5b64;
+  --color-ink-disabled: #a3a2ab;
+
+  /* Accent — the fill stays violet; text-safe ink darkens for paper */
+  --color-accent: #7c3aed;
+  --color-accent-bright: #8b5cf6;
+  --color-accent-ink: #6d28d9;
+  --color-accent-strong: #6d28d9;
+  --color-accent-tint: #4c1d95;
+  --color-accent-soft: rgb(124 58 237 / 0.1);
+  --color-accent-line: rgb(124 58 237 / 0.32);
+  --color-on-accent: #ffffff;
+
+  /* Status — darkened so each clears 4.5:1 on canvas and surface */
+  --color-success: #046c4e;
+  --color-success-soft: rgb(4 120 87 / 0.12);
+  --color-warning: #9a4a08;
+  --color-warning-soft: rgb(180 83 9 / 0.12);
+  --color-danger: #be123c;
+  --color-danger-soft: rgb(190 18 60 / 0.1);
+  --color-info: #4338ca;
+  --color-info-soft: rgb(67 56 202 / 0.1);
+  --color-rating: #b45309;
+  --color-focus: #6d28d9;
+
+  /* Elevation: ink-tinted shadows replace the black drop shadows */
+  --shadow-card: 0 10px 30px -14px rgb(43 33 20 / 0.18), 0 1px 2px rgb(43 33 20 / 0.06);
+  --shadow-panel: 0 18px 44px -20px rgb(43 33 20 / 0.2), 0 1px 2px rgb(43 33 20 / 0.05);
+  --shadow-popover: 0 24px 48px -18px rgb(43 33 20 / 0.24);
+  --shadow-glow: 0 8px 22px -8px rgb(124 58 237 / 0.28);
+}
+
+/*
+ * Artwork context — the token set for UI drawn over posters and backdrops.
+ *
+ * A scrim plate is dark in BOTH themes, so the ink and status colours on it must
+ * stay the dark-theme values even when the page around it is light. Scoping the
+ * overrides to a class is what keeps `bg-scrim text-ink-secondary` legible on a
+ * light page without inventing a second name for every token. Applied to badges
+ * and controls that sit on artwork, never to a page section.
+ */
+.on-artwork {
+  --color-ink: #f4f4f5;
+  --color-ink-secondary: #d4d4d8;
+  --color-ink-muted: #a1a1aa;
+  --color-ink-subtle: #8f8f99;
+  --color-ink-disabled: #6b6b74;
+  --color-accent-ink: #a78bfa;
+  --color-accent-strong: #a78bfa;
+  --color-accent-tint: #ddd6fe;
+  --color-accent-soft: rgb(139 92 246 / 0.14);
+  --color-accent-line: rgb(139 92 246 / 0.35);
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.18);
+  --color-surface-soft: rgb(255 255 255 / 0.06);
+  --color-surface-soft-hover: rgb(255 255 255 / 0.12);
+  --color-surface-strong: #2a2a33;
+  --color-success: #34d399;
+  --color-success-soft: rgb(52 211 153 / 0.12);
+  --color-warning: #fcd34d;
+  --color-warning-soft: rgb(252 211 77 / 0.12);
+  --color-danger: #fb7185;
+  --color-danger-soft: rgb(251 113 133 / 0.12);
+  --color-info: #818cf8;
+  --color-info-soft: rgb(129 140 248 / 0.12);
+  --color-rating: #fbbf24;
+}
+
+/*
  * Keyboard focus.
  *
  * Buttons, links and custom widgets get a visible ring — they have no other way to

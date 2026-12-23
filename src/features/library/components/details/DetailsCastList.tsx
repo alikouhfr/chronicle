@@ -1,62 +1,66 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { IconChevronRight } from '@tabler/icons-react';
-import { getTmdbImageUrl } from '@/infra/tmdb/images';
-import { getMonogram } from '@/shared/lib/monogram';
+import { auth } from '@/infra/auth/auth';
+import { getPersonFollowedIds } from '@/features/person-follow/server';
+import { CreditFollowRow } from '@/features/library/components/details/CreditFollowRow';
+import { buildCreditFollowGroups } from '@/features/library/lib/creditFollowEntries';
 import type { DetailsCastListProps } from '@/features/library/types/detailsCastList';
 
-export const DetailsCastList = ({ credits }: DetailsCastListProps) => {
+/**
+ * The title page's cast & crew card.
+ *
+ * Key crew sits under the cast in the same scroll box, so the people a viewer
+ * actually follows are reachable without leaving the title. Follow states are one
+ * batched read for every visible person; signed-out readers get the same list
+ * without the follow controls.
+ */
+export const DetailsCastList = async ({ credits }: DetailsCastListProps) => {
   if (!credits) return null;
+
+  const groups = buildCreditFollowGroups(credits);
+  if (groups.cast.length === 0 && groups.crew.length === 0) return null;
+
+  const session = await auth().catch(() => null);
+  const viewerId = session?.user?.id ?? null;
+  const ids = [...groups.cast, ...groups.crew].map((entry) => entry.person.tmdbId);
+  const followed = new Set(viewerId ? await getPersonFollowedIds(viewerId, ids) : []);
+  const showFollow = Boolean(viewerId);
 
   return (
     <div className="flex w-full min-w-0 max-w-full flex-col space-y-3 lg:col-span-1 lg:h-[380px]">
       <div className="space-y-0.5">
-        <h4 className="flex items-center gap-2 text-sm font-bold text-ink">
-          <span className="h-2 w-2 rounded-pill bg-accent-strong" />
-          <span>Key Cast</span>
+        <h4 className="text-ink flex items-center gap-2 text-sm font-bold">
+          <span className="bg-accent-strong h-2 w-2 rounded-pill" />
+          <span>Cast &amp; crew</span>
         </h4>
-        <p className="text-xs text-ink-muted">Notable lead performances</p>
+        <p className="text-ink-muted text-xs">Follow cast and key crew</p>
       </div>
 
-      <ul className="glass-card min-h-0 space-y-1 rounded-card border border-line p-2.5 lg:flex-1 lg:overflow-y-auto">
-        {credits.cast.map((member) => (
-          <li key={member.name}>
-            <Link
-              href={`/person/${member.id}`}
-              className="group/cast flex cursor-pointer items-center justify-between rounded-control border border-transparent px-2 py-1.5 transition-all select-none hover:border-line hover:bg-surface-soft active:bg-surface-soft-hover"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-pill border border-line bg-surface-strong text-xs font-bold text-ink-secondary transition-all group-hover/cast:border-accent-line group-hover/cast:bg-accent-bright/20 group-hover/cast:text-accent-ink">
-                  {member.profilePath ? (
-                    <Image
-                      fill
-                      alt={member.name}
-                      sizes="36px"
-                      className="object-cover"
-                      /* `unoptimized`: see above — the optimizer throws on an
-                         unallow-listed CDN host and took the route down with it. */
-                      unoptimized
-                      src={getTmdbImageUrl(member.profilePath, 'avatar', 'w300') ?? ''}
-                    />
-                  ) : (
-                    getMonogram(member.name)
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-ink transition-colors group-hover/cast:text-accent-ink">
-                    {member.name}
-                  </p>
-                  <p className="truncate text-micro text-ink-muted">{member.character}</p>
-                </div>
-              </div>
-              <div className="ml-2 flex shrink-0 items-center gap-1">
-                <IconChevronRight
-                  size={14}
-                  className="text-ink-subtle transition-all group-hover/cast:translate-x-0.5 group-hover/cast:text-accent-ink"
-                />
-              </div>
-            </Link>
+      <ul className="glass-card border-line min-h-0 space-y-0.5 rounded-card border p-2 lg:flex-1 lg:overflow-y-auto">
+        {groups.cast.map((entry) => (
+          <CreditFollowRow
+            key={`cast-${entry.person.tmdbId}`}
+            entry={entry}
+            followed={followed.has(entry.person.tmdbId)}
+            showFollow={showFollow}
+          />
+        ))}
+
+        {groups.crew.length > 0 && (
+          <li
+            aria-hidden
+            className="text-ink-subtle tracking-label flex items-center gap-2 px-2 pt-2 pb-1 text-micro font-semibold uppercase"
+          >
+            <span>Key crew</span>
+            <span className="bg-line h-px flex-1" />
           </li>
+        )}
+
+        {groups.crew.map((entry) => (
+          <CreditFollowRow
+            key={`crew-${entry.person.tmdbId}`}
+            entry={entry}
+            followed={followed.has(entry.person.tmdbId)}
+            showFollow={showFollow}
+          />
         ))}
       </ul>
     </div>

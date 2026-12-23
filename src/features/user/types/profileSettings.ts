@@ -29,8 +29,6 @@ export type ProfileSettingsGraphRow = {
   label: string;
   hint: string;
   count: number;
-  /** Null while the account has no handle — there is no list to open yet. */
-  href: string | null;
 };
 
 /** One figure in the masthead's right-aligned row. */
@@ -98,8 +96,8 @@ export type ProfileSettingsGraphProps = {
   hasHandle: boolean;
   preview: ProfileGraphPreview;
   /**
-   * Opens the list in the drawer. Optional because the row still has a real address
-   * for anything that cannot render a portal; when absent the rows stay links.
+   * Opens the list in the drawer. Optional only for the no-handle state, where the
+   * drawer cannot load a profile and the rows stay inert counts.
    */
   onOpen?: (tab: FollowDrawerTab) => void;
 };

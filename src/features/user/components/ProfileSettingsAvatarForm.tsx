@@ -155,7 +155,7 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
                 camera badge alone carries it. */}
             <span
               aria-hidden
-              className="bg-scrim-strong absolute inset-0 grid place-items-center rounded-pill opacity-0 transition-opacity group-hover/portrait:opacity-100 group-focus-visible/portrait:opacity-100"
+              className="bg-scrim-strong on-artwork absolute inset-0 grid place-items-center rounded-pill opacity-0 transition-opacity group-hover/portrait:opacity-100 group-focus-visible/portrait:opacity-100"
             >
               {pending === 'upload' ? (
                 <IconLoader2

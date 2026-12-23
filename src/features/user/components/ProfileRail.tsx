@@ -23,10 +23,8 @@ import type { ProfileRailProps } from '@/features/user/types/profileRail';
  *   - **There is no settings control anywhere in the rail.** It used to end with a
  *     "Profile settings" row, which duplicated the header's profile button and
  *     the Edit profile action. Settings is reached from the header.
- *   - **The graph counts are links, not a drawer.** Each direction has its own
- *     route, so the row is an anchor. The sheet's "Both lists are public…" hint
- *     is deliberately absent: the rows already go somewhere and the claim needed
- *     a drawer to be true.
+ *   - **The graph counts open the drawer, never a route.** Both directions are a
+ *     button that sets the rail's drawer tab; there is no followers/following page.
  */
 export const ProfileRail = ({
   profile,
@@ -97,7 +95,6 @@ export const ProfileRail = ({
         <p className="text-micro font-bold tracking-label text-ink-subtle uppercase">Community</p>
         <GraphRow
           tab="followers"
-          href={graph.followersHref}
           faces={graphPreview.followers}
           count={graph.followers}
           noun={graph.followers === 1 ? 'follower' : 'followers'}
@@ -105,7 +102,6 @@ export const ProfileRail = ({
         />
         <GraphRow
           tab="following"
-          href={graph.followingHref}
           faces={graphPreview.following}
           count={graph.following}
           noun="following"

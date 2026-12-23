@@ -33,27 +33,9 @@ export const FOLLOW_LIST_COPY: Record<FollowListKind, FollowListCopy> = {
   following: {
     label: 'Following',
     emptyTitle: 'Not following anyone yet',
-    emptyOwn: 'Accounts you follow appear here.',
+    emptyOwn: 'Accounts and cast you follow appear here.',
     emptyOther: 'This account does not follow anyone yet.',
     icon: IconUserPlus,
-  },
-};
-
-/**
- * The two follow-graph pages' headings. Each one exists because the profile's
- * rail shows counts only — see `ProfileGraphPage`.
- */
-export const PROFILE_GRAPH_COPY: Record<
-  FollowListKind,
-  { title: string; description: string }
-> = {
-  followers: {
-    title: 'Followers',
-    description: 'Accounts that follow this profile',
-  },
-  following: {
-    title: 'Following',
-    description: 'Accounts this profile follows',
   },
 };
 
@@ -62,9 +44,6 @@ export const PROFILE_DENIED_COPY: Record<'private' | 'followers-only', string> =
   'followers-only': 'Follow this account to see what they are watching.',
   private: 'This account keeps its library private.',
 };
-
-/** How many rows a collapsed list shows before the "Show all" control. */
-export const FOLLOW_LIST_COLLAPSED_ROWS = 6;
 
 /** The two directions, in the order the settings summary shows them. */
 export const FOLLOW_SUMMARY_ROWS: readonly FollowSummaryRow[] = [
@@ -217,6 +196,23 @@ export const PROFILE_SETTINGS_COPY = {
     confirmTitle: 'Remove your photo?',
     confirmBody: 'The portrait is deleted and your monogram takes its place. Upload another any time.',
   },
+  /** The destructive row at the foot of the document. */
+  danger: {
+    sectionTitle: 'Delete account',
+    sectionDescription: 'Permanently remove your account and everything attached to it.',
+    body: 'Deleting your account removes your library, watch history, notes, reviews, follows and portrait. This cannot be undone.',
+    button: 'Delete account',
+    dialogTitle: 'Delete your account?',
+    dialogBody: 'Your library, watch history, notes, reviews, follows and portrait are permanently removed. This cannot be undone.',
+    confirmHintPrefix: 'Type',
+    confirmHintSuffix: 'to confirm.',
+    confirmPlaceholder: 'Your handle or email',
+    confirmLabel: 'Delete my account',
+    deletingLabel: 'Deleting…',
+    cancelLabel: 'Keep my account',
+    failure: 'Could not delete your account. Please try again.',
+    signedOut: 'You must be signed in to delete your account.',
+  },
   /** The session row's sign-in provenance (OAuth is visible, not inferred). */
   signIn: {
     label: 'Sign-in method',
@@ -257,6 +253,7 @@ export const PROFILE_SETTINGS_SECTIONS = [
   { id: 'visibility', index: '02', label: 'Library visibility' },
   { id: 'graph', index: '03', label: 'Followers & following' },
   { id: 'session', index: '04', label: 'Session' },
+  { id: 'danger', index: '05', label: 'Delete account' },
 ] as const;
 
 /**

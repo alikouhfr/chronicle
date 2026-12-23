@@ -38,7 +38,7 @@ export const DashboardHeroCurtain = ({ curtain }: DashboardHeroCurtainProps) => 
     {curtain ? (
       <a
         href={curtain.href}
-        className="absolute top-4 right-4 z-20 flex max-w-[60%] items-center gap-2 rounded-pill border border-line-strong bg-scrim px-3 py-1.5 text-micro font-semibold text-ink-secondary transition-colors duration-150 hover:border-accent-line hover:text-accent-tint sm:top-6 sm:right-6"
+        className="on-artwork absolute top-4 right-4 z-20 flex max-w-[60%] items-center gap-2 rounded-pill border border-line-strong bg-scrim-strong px-3 py-1.5 text-micro font-semibold text-ink-secondary transition-colors duration-150 hover:border-accent-line hover:text-accent-tint sm:top-6 sm:right-6"
       >
         <span className="truncate">{curtain.title}</span>
         {curtain.context ? (

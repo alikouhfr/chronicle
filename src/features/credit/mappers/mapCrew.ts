@@ -6,4 +6,5 @@ export const mapCrew = (crew: CrewRaw[]): Crew[] =>
     job: person.job,
     name: person.name,
     profilePath: person.profile_path,
+    department: person.department,
   }));

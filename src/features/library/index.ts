@@ -24,7 +24,6 @@ export type { MediaTypeFilter } from './types/mediaTypeFilter';
 export { addMediaAction } from './actions/addMediaAction';
 export { LibraryMediaTrackButton } from './components/LibraryMediaTrackButton';
 export { LibraryMediaViewDetailsButton } from './components/LibraryMediaViewDetailsButton';
-export { DetailsCastList } from './components/details/DetailsCastList';
 export type { LibraryDetailsPageProps } from './types/libraryDetailsPage';
 
 export type { LibraryPageProps } from './types/libraryPage';

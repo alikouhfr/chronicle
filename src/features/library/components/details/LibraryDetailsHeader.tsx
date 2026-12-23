@@ -35,7 +35,7 @@ export const LibraryDetailsHeader = ({
 
         <div className="from-canvas via-canvas/60 to-canvas/10 absolute inset-0 z-0 bg-linear-to-t" />
 
-        <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
+        <div className="on-artwork absolute inset-0 z-10 flex flex-col justify-between p-4">
           <div className="flex items-start justify-between gap-2">
             <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
               {show ? (

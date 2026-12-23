@@ -12,7 +12,6 @@ import { getProfileActivity } from '@/features/user/server';
 import { getProfileGraphPreview } from '@/features/user/server';
 import { VISIBILITY_FROM_DB } from '@/features/user';
 import { buildRailStats } from '@/features/user';
-import { buildProfileGraphCounts } from '@/features/user';
 import { formatJoinedLabel, formatMemberFor } from '@/features/user';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';
@@ -76,9 +75,9 @@ export const generateMetadata = async ({ params }: ProfilePageProps): Promise<Me
  *
  * Reading order: who they are (rail) → what they are watching now (spotlight) →
  * what they own (shelf) → what they did (activity). The follow graph is a pair of
- * counts in the rail; its lists are their own routes, because two full lists
- * under the shelf both doubled the page and gave the same people two places to
- * disagree.
+ * counts in the rail; both lists open in the drawer over this page, because two
+ * full lists under the shelf both doubled the page and gave the same people two
+ * places to disagree.
  *
  * The library gate is checked once, and every read that could disclose it lives on
  * the permitted branch — the stats included, since a follower count derived from
@@ -122,7 +121,6 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
 
   const total = library ? library.movies.length + library.shows.length : 0;
   const displayName = profile.name?.trim() || profile.username;
-  const graph = buildProfileGraphCounts(profile.username, followState);
   const graphPreview = await getProfileGraphPreview(profile.id);
   const joined = formatJoinedLabel(profile.createdAt);
   const memberFor = formatMemberFor(profile.createdAt);
@@ -145,7 +143,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
             followState={followState}
             isOwner={isOwner}
             libraryAccess={libraryAccess}
-            graph={graph}
+            graph={followState}
             graphPreview={graphPreview}
             joinedLabel={joinedLabel}
           />
